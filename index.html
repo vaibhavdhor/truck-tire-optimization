@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Truck Tire Optimization System</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+        .form-section { transition: all 0.3s ease; }
+        .form-section:hover { transform: translateY(-2px); box-shadow: 0 4px 8px rgba(0,0,0,0.1); }
+        .result-section { animation: fadeIn 0.5s ease-in; }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+    </style>
+</head>
+<body class="bg-gradient-to-br from-blue-50 to-gray-100 min-h-screen py-10">
+    <div class="container mx-auto px-4 max-w-4xl">
+        <header class="text-center mb-8">
+            <h1 class="text-4xl font-bold text-gray-800 mb-2">Truck Tire Optimization System</h1>
+            <p class="text-lg text-gray-600">Get intelligent tire recommendations for your truck based on road conditions, load, and climate.</p>
+            <div class="mt-4">
+                <img src="https://storage.googleapis.com/workspace-0f70711f-8b4e-4d94-86f1-2a93ccde5887/image/7a14a453-ff1c-4255-b0d7-815cd499a27b.png" alt="Wide-angle view of a large truck driving on varied terrain including highways, mountains, urban streets, off-road paths, wet roads, and snowy landscapes, showcasing diverse tire requirements for optimal performance and safety" class="mx-auto rounded-lg shadow-lg" />
+            </div>
+        </header>
+
+        <main class="bg-white rounded-lg shadow-lg p-8 form-section">
+            <form id="tireForm">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div>
+                        <label for="roadType" class="block text-sm font-medium text-gray-700 mb-2">Road Type</label>
+                        <select id="roadType" name="roadType" class="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500" required>
+                            <option value="">Select Road Type</option>
+                            <option value="highway">Highway</option>
+                            <option value="mountain">Mountain</option>
+                            <option value="urban">Urban</option>
+                            <option value="offroad">Off-Road</option>
+                            <option value="wet">Wet</option>
+                            <option value="snow">Snow</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label for="loadKg" class="block text-sm font-medium text-gray-700 mb-2">Load in Kg (e.g., 15000)</label>
+                        <input type="number" id="loadKg" name="loadKg" min="1000" max="50000" placeholder="15000" class="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500" required>
+                    </div>
+                    <div>
+                        <label for="axles" class="block text-sm font-medium text-gray-700 mb-2">Number of Axles (2-4)</label>
+                        <input type="number" id="axles" name="axles" min="2" max="4" placeholder="3" class="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500" required>
+                    </div>
+                    <div>
+                        <label for="climate" class="block text-sm font-medium text-gray-700 mb-2">Climate</label>
+                        <select id="climate" name="climate" class="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500" required>
+                            <option value="">Select Climate</option>
+                            <option value="dry">Dry</option>
+                            <option value="rainy">Rainy</option>
+                            <option value="cold">Cold</option>
+                            <option value="snow">Snow</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="mt-6">
+                    <button type="submit" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 px-4 rounded-md transition duration-300 ease-in-out focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-opacity-50">
+                        Get Tire Recommendations
+                    </button>
+                </div>
+            </form>
+
+            <div id="errorMessage" class="mt-4 text-red-600 font-semibold hidden">
+                Please fill in all required fields with valid values.
+            </div>
+
+            <div id="result" class="mt-8 result-section hidden">
+                <h2 class="text-2xl font-bold text-gray-800 mb-6">Recommended Tire Configuration</h2>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                    <div id="steerSection" class="bg-blue-50 p-4 rounded-lg border-l-4 border-blue-500">
+                        <h3 class="text-lg font-semibold text-gray-800 mb-2 flex items-center">
+                            <img src="https://storage.googleapis.com/workspace-0f70711f-8b4e-4d94-86f1-2a93ccde5887/image/50a72689-69fc-428a-9aa3-daa200c15316.png" alt="Steering wheel icon indicating front tire position" class="w-6 h-6 mr-2" />
+                            Steer Tire
+                        </h3>
+                        <p id="steerTire" class="text-blue-700 font-medium mb-2"></p>
+                        <p id="steerReason" class="text-gray-600 text-sm"></p>
+                    </div>
+                    <div id="driveSection" class="bg-green-50 p-4 rounded-lg border-l-4 border-green-500">
+                        <h3 class="text-lg font-semibold text-gray-800 mb-2 flex items-center">
+                            <img src="https://storage.googleapis.com/workspace-0f70711f-8b4e-4d94-86f1-2a93ccde5887/image/bcbee988-47b0-4215-8c19-bb0dbebce915.png" alt="Truck cab icon indicating drive axle tire position" class="w-6 h-6 mr-2" />
+                            Drive Tire
+                        </h3>
+                        <p id="driveTire" class="text-green-700 font-medium mb-2"></p>
+                        <p id="driveReason" class="text-gray-600 text-sm"></p>
+                    </div>
+                    <div id="trailerSection" class="bg-purple-50 p-4 rounded-lg border-l-4 border-purple-500">
+                        <h3 class="text-lg font-semibold text-gray-800 mb-2 flex items-center">
+                            <img src="https://storage.googleapis.com/workspace-0f70711f-8b4e-4d94-86f1-2a93ccde5887/image/4b5b02fb-2972-4294-b404-fdc69dc63bef.png" alt="Trailer truck icon indicating rear tire position" class="w-6 h-6 mr-2" />
+                            Trailer Tire
+                        </h3>
+                        <p id="trailerTire" class="text-purple-700 font-medium mb-2"></p>
+                        <p id="trailerReason" class="text-gray-600 text-sm"></p>
+                    </div>
+                </div>
+                <div class="mt-6">
+                    <img src="https://storage.googleapis.com/workspace-0f70711f-8b4e-4d94-86f1-2a93ccde5887/image/b3fe8331-beff-4b7d-b3d8-6f3a3161fe29.png" alt="Illustrative diagram showing tire placement on a truck: steer tire at front, drive tires in middle, trailer tires at rear, with arrows indicating optimal configurations for different road types and climates" class="w-full rounded-lg shadow-md" />
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        // Simulate the tire recommendation logic based on the Python script's data patterns
+        function predictSteerTire(roadType, loadKg, axles, climate) {
+            if (roadType === 'highway' || roadType === 'mountain' || roadType === 'urban') {
+                if (climate === 'dry' || climate === 'rainy' || climate === 'cold') {
+                    return ['All-position rib', 'Rib design improves straight-line tracking and durability.'];
+                }
+            }
+            if (roadType === 'offroad') {
+                return ['Off-road', 'Thick tread pattern offers better control on rough terrain.'];
+            }
+            if (roadType === 'wet') {
+                return ['Siped All-position rib', 'Siping enhances grip on wet roads.'];
+            }
+            if (roadType === 'snow') {
+                return ['Winter tread', 'Designed for cold climates with better low-temp traction.'];
+            }
+            return ['All-position rib', 'Default recommendation for balanced performance.'];
+        }
+
+        function predictDriveTire(roadType, loadKg, axles, climate) {
+            if (roadType === 'highway') {
+                if (loadKg > 15000) return ['Deep lug', 'Deep lug pattern boosts traction under heavy loads.'];
+                return ['Highway rib', 'Ribbed design provides fuel efficiency and longevity.'];
+            }
+            if (roadType === 'mountain') {
+                return ['Traction pattern', 'Extra grip for climbing or mountain routes.'];
+            }
+            if (roadType === 'urban') {
+                return ['Highway rib', 'Ribbed design provides fuel efficiency and longevity.'];
+            }
+            if (roadType === 'offroad') {
+                return ['Mud terrain', 'Tread clears mud for off-road performance.'];
+            }
+            if (roadType === 'wet') {
+                return ['Wet traction', 'Grooves reduce hydroplaning risk.'];
+            }
+            if (roadType === 'snow') {
+                return ['Winter studded', 'Tread and rubber for snow/ice performance.'];
+            }
+            if (axles > 3) {
+                return ['Deep lug', 'Deep lug pattern boosts traction under heavy loads.'];
+            }
+            return ['All-terrain', 'Balanced for both highway and off-road conditions.'];
+        }
+
+        function predictTrailerTire(roadType, loadKg, axles, climate) {
+            if (roadType === 'highway') {
+                return ['High mileage', 'High mileage compound for long-distance hauling.'];
+            }
+            if (roadType === 'mountain') {
+                return ['Sturdy sidewall', 'Strong sidewalls to prevent blowouts on tough terrain.'];
+            }
+            if (roadType === 'urban') {
+                return ['Standard', 'Economical and versatile for general usage.'];
+            }
+            if (roadType === 'offroad') {
+                return ['Reinforced', 'Additional ply ratings for heavier loads.'];
+            }
+            if (roadType === 'wet') {
+                return ['Wet traction', 'Designed for better grip on slippery surfaces.'];
+            }
+            if (roadType === 'snow') {
+                return ['Winter', 'Rubber compound suitable for snow and freezing temps.'];
+            }
+            if (loadKg > 20000) {
+                return ['Reinforced', 'Additional ply ratings for heavier loads.'];
+            }
+            return ['Standard', 'Economical and versatile for general usage.'];
+        }
+
+        document.getElementById('tireForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const roadType = document.getElementById('roadType').value;
+            const loadKg = parseInt(document.getElementById('loadKg').value);
+            const axles = parseInt(document.getElementById('axles').value);
+            const climate = document.getElementById('climate').value;
+            
+            if (!roadType || isNaN(loadKg) || isNaN(axles) || !climate) {
+                document.getElementById('errorMessage').classList.remove('hidden');
+                document.getElementById('result').classList.add('hidden');
+                return;
+            }
+            
+            document.getElementById('errorMessage').classList.add('hidden');
+            
+            // Get predictions
+            const [steerTire, steerReason] = predictSteerTire(roadType, loadKg, axles, climate);
+            const [driveTire, driveReason] = predictDriveTire(roadType, loadKg, axles, climate);
+            const [trailerTire, trailerReason] = predictTrailerTire(roadType, loadKg, axles, climate);
+            
+            // Display results
+            document.getElementById('steerTire').textContent = steerTire;
+            document.getElementById('steerReason').textContent = steerReason;
+            
+            document.getElementById('driveTire').textContent = driveTire;
+            document.getElementById('driveReason').textContent = driveReason;
+            
+            document.getElementById('trailerTire').textContent = trailerTire;
+            document.getElementById('trailerReason').textContent = trailerReason;
+            
+            document.getElementById('result').classList.remove('hidden');
+        });
+    </script>
+</body>
+</html>
+</content>
+</create_file>
